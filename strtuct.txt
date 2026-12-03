@@ -1,0 +1,37 @@
+
+
+LaConquistaAgentEval/
+├── config/
+│   ├── settings.yaml                  # Chat URL, iframe selectors, timeouts, environment flags
+│   └── business_rules.yaml            # Max 4 guests, 14-day rule, hours, no vegan/GF menu rule
+├── models/                            # [MODEL] State, domain entities & test specifications
+│   ├── schemas.py                     # Pydantic models: TrialSpec, TurnRecord, EvaluationResult
+│   ├── conversation_state.py          # Multi-turn state: turn index, handoff/confirmation flags
+│   └── scenarios/
+│       ├── single_turn/
+│       │   ├── menu_and_pdf.yaml      # Explicit PDF vs. dish recommendations
+│       │   ├── daily_menus.yaml       # Menú del día (date + 12:00-15:00) & desayuno (08:00-11:00)
+│       │   ├── delivery_pricing.yaml  # Cali addresses (e.g., Cra. 24A # 33f-125) & address changes
+│       │   └── general_and_edge.yaml  # Tone, location, dietary disclaimers, inactive/unauth states
+│       └── multi_turn/
+│           ├── reservation_flow.yaml  # Book (<=4), reschedule, cancel, 14-day limit, 5+ handoff
+│           ├── delivery_handoff.yaml  # Order -> summary -> "¿Confirmas?" -> "Sí" -> human
+│           └── advisor_handoff.yaml   # Complaint / severe allergy -> confirmation -> advisor
+├── controllers/                       # [CONTROLLER] Execution flow, browser/iframe control & grading
+│   ├── session_controller.py          # Browser lifecycle & iframe frame-context switching
+│   ├── chat_controller.py             # Sends prompts, waits for reply stability, captures PDFs/links
+│   ├── user_turn_controller.py        # Supplies scripted turns or adaptive responses in multi-turn flows
+│   ├── trial_runner.py                # Executes single-turn & multi-turn scenarios end-to-end
+│   └── grading_controller.py          # Runs deterministic checks & LLM rubric graders on transcripts
+├── views/                             # [VIEW] Formatting & reporting outputs
+│   ├── cli_view.py                    # Terminal progress, summary metrics & failure highlights
+│   ├── transcript_view.py             # Saves raw JSON/Markdown transcripts & error screenshots
+│   └── uat_report_view.py             # Generates UAT table: visitor text, bot reply, expected outcome
+├── artifacts/                         # Generated runtime outputs (gitignored)
+│   ├── runs/                          # Timestamped execution folders
+│   └── uat_reports/                   # Exported UAT reports for QA & business sign-off
+├── tests/                             # Unit & integration tests for Models, Controllers & Views
+├── cli.py                             # Entry point wiring Controllers and Views
+├── .env.example
+├── pyproject.toml
+└── README.md
